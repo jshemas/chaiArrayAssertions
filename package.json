@@ -4,6 +4,7 @@
   "description": "",
   "license": "MIT",
   "author": "",
+  "funding": "https://github.com/sponsors/jshemas",
   "main": "./dist/cjs/index.cjs",
   "types": "./types/index.d.ts",
   "scripts": {
