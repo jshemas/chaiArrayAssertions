@@ -1,0 +1,41 @@
+{
+  "name": "chai-array-assertions",
+  "version": "1.0.0",
+  "description": "",
+  "license": "MIT",
+  "author": "",
+  "main": "./dist/cjs/index.cjs",
+  "types": "./types/index.d.ts",
+  "scripts": {
+    "build:cjs": "tsc --project tsconfig.build.json --module commonjs --outDir dist/cjs/ && printf 'module.exports = require(\"./index.js\").default;\\n' > dist/cjs/index.cjs",
+    "build:declaration": "tsc --project tsconfig.declaration.json --module node16 --moduleResolution node16",
+    "build:esm": "tsc --project tsconfig.build.json --module es2022 --moduleResolution bundler --outDir dist/esm/ && printf '{\"type\":\"module\"}\\n' > dist/esm/package.json && mv dist/esm/index.js dist/esm/index.mjs",
+    "build": "rm -rf dist/ && npm run build:cjs && npm run build:esm",
+    "test": "npm run build && npm run build:declaration && tsc --project tsconfig.tests.json --noEmit && mocha \"tests/**/*.test.mjs\""
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./types": "./types/lib/types.d.ts"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.8",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "chai": "^6.3.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-mocha": "^11.3.0",
+    "eslint-plugin-promise": "^7.2.1",
+    "mocha": "^12.0.3",
+    "nyc": "^18.0.0",
+    "sinon": "^22.1.0",
+    "ts-node": "^10.9.2",
+    "typescript": "6.0.3"
+  }
+}

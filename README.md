@@ -1,1 +1,71 @@
-# chaiArrayAssertions
+# chai-array-assertions
+
+Array and array-like assertions for [Chai](https://www.chaijs.com/). Use Chai's
+existing assertion methods to check whether **some** or **all** elements match,
+without writing an `Array.some()` or `Array.every()` callback for each check.
+
+## Installation
+
+```sh
+npm install --save-dev chai chai-array-assertions
+```
+
+This package is designed for Chai 6 and its ESM plugin API.
+
+## Setup
+
+Register the plugin once before running your assertions:
+
+```js
+import * as chai from "chai";
+import chaiArrayAssertions from "chai-array-assertions";
+
+chai.use(chaiArrayAssertions);
+
+const { expect } = chai;
+```
+
+## Examples
+
+Use `.include.something` to assert that at least one element satisfies the
+following Chai assertion:
+
+```js
+expect([1, 2, 3]).to.include.something.equal(2);
+expect([1, 2, 3]).to.contain.something.above(2);
+expect([{ id: 1 }, { id: 2 }])
+  .to.include.something.have.property("id", 2);
+```
+
+Use `.all` to assert that every element satisfies the following assertion:
+
+```js
+expect([2, 4, 6]).to.have.all.above(0);
+expect([{ active: true }, { active: true }])
+  .to.have.all.property("active", true);
+```
+
+The existential chain is also available as `.thing`, `.item`, `.one`, and
+`.some`:
+
+```js
+expect(["chai", "mocha"]).to.include.some.equal("mocha");
+```
+
+Negation works with both forms:
+
+```js
+expect([1, 2, 3]).to.not.include.something.equal(4);
+expect([1, 2, 3]).to.not.have.all.above(2);
+```
+
+## Behavior
+
+- `.include.something` passes when at least one element matches. It fails for
+  an empty collection.
+- `.all` passes only when every element matches. It passes for an empty
+  collection, following the usual “every element” semantics.
+- Assertions are applied to JavaScript arrays and array-like values with a
+  non-negative safe-integer `length`.
+- Chai's native `.all.keys(...)` assertion remains available for checking
+  object keys.

@@ -1,0 +1,17 @@
+{
+  "include": [
+    "index.ts",
+    "lib/**/*"
+  ],
+  "exclude": [
+    "tests/**/*"
+  ],
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "lib": ["es2023"],
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2022",
+  }
+}

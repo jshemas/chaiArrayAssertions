@@ -1,0 +1,34 @@
+import { installArrayAssertionOverrides } from "./array-assertions.js";
+import { createChainMethods } from "./chains.js";
+import type { ChaiApi, ChaiUtils } from "./types.js";
+
+export default function chaiArrayAssertions(chai: ChaiApi, utils: ChaiUtils): void {
+  const { Assertion } = chai;
+  const assertionPrototype = Assertion.prototype;
+
+  installArrayAssertionOverrides(Assertion, utils);
+
+  const { assertSomething, chainSomething, chainAll } = createChainMethods(
+    Assertion,
+    utils,
+  );
+
+  for (const methodName of [
+    "something",
+    "thing",
+    "item",
+    "one",
+    "some",
+    "any",
+  ]) {
+    if (!(methodName in assertionPrototype)) {
+      Assertion.addChainableMethod(
+        methodName,
+        assertSomething,
+        chainSomething,
+      );
+    }
+  }
+
+  Assertion.addChainableMethod("all", null, chainAll);
+}
