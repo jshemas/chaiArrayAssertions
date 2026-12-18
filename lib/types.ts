@@ -2,10 +2,10 @@ export type Scope = "something" | "all";
 export type ScopeFlag = "something" | "arrayAll";
 export type ChainFlags = object;
 
-export type ArrayLikeValue = {
+export interface ArrayLikeValue {
   readonly length: number;
   readonly [index: number]: unknown;
-};
+}
 
 export type AssertionMethod = (
   this: ChaiAssertion,
@@ -42,7 +42,7 @@ export interface ChaiApi {
 }
 
 export interface ChaiUtils {
-  flag<T = unknown>(object: object, key: string): T;
+  flag<T>(object: object, key: string, defaultValue?: T): T;
   flag(object: object, key: string, value: unknown): void;
   transferFlags(source: object, target: object, includeAll?: boolean): void;
 }

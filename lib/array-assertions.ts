@@ -9,6 +9,16 @@ import type {
   Scope,
 } from "./types.js";
 
+function toError(error: unknown): Error {
+  if (error instanceof Error) {
+    return error;
+  }
+  if (typeof error === "string") {
+    return new Error(error);
+  }
+  return new Error("unknown assertion error");
+}
+
 export function installArrayAssertionOverrides(
   Assertion: AssertionConstructor,
   utils: ChaiUtils,
@@ -167,7 +177,7 @@ export function installArrayAssertionOverrides(
           if (scope === "all" && assertionError) {
             if (!negate) {
               if (!utils.flag(scopeFlags, "arrayAll")) {
-                throw assertionError;
+                throw toError(assertionError);
               }
 
               new Assertion(arrayObject).assert(
@@ -181,7 +191,7 @@ export function installArrayAssertionOverrides(
         }
 
         if (scope === "something" && !negate) {
-          throw assertionError;
+          throw toError(assertionError);
         }
 
         if (scope === "all" && negate) {

@@ -11,6 +11,8 @@
     "build:declaration": "tsc --project tsconfig.declaration.json --module node16 --moduleResolution node16",
     "build:esm": "tsc --project tsconfig.build.json --module es2022 --moduleResolution bundler --outDir dist/esm/ && printf '{\"type\":\"module\"}\\n' > dist/esm/package.json && mv dist/esm/index.js dist/esm/index.mjs",
     "build": "rm -rf dist/ && npm run build:cjs && npm run build:esm",
+    "eslint:fix": "eslint . --ext .js,.ts --fix",
+    "eslint": "eslint . --ext .js,.ts",
     "test": "npm run build && npm run build:declaration && tsc --project tsconfig.tests.json --noEmit && mocha \"tests/**/*.test.mjs\""
   },
   "exports": {

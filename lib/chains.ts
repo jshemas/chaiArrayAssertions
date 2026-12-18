@@ -17,9 +17,9 @@ export function createChainMethods(
 } {
   function chainScope(this: ChaiAssertion, scope: Scope): void {
     const flagName = scopeFlag(scope);
-    let lastScope: ChaiAssertion | ChainFlags = this;
+    let lastScope: ChainFlags | undefined;
     let nextScope = utils.flag<ChainFlags | false | undefined>(
-      lastScope,
+      this,
       flagName,
     );
 
@@ -42,11 +42,11 @@ export function createChainMethods(
         flag !== "message" &&
         !(scope === "all" && flag === "all")
       ) {
-        delete this.__flags[flag];
+        Reflect.deleteProperty(this.__flags, flag);
       }
     }
 
-    utils.flag(lastScope, flagName, newScope);
+    utils.flag(lastScope ?? this, flagName, newScope);
     utils.flag(newScope, flagName, false);
   }
 

@@ -17,8 +17,12 @@ export function isArrayLike(value: unknown): value is ArrayLikeValue {
     return false;
   }
 
-  const length = Reflect.get(Object(value), "length");
-  return Number.isSafeInteger(length) && length >= 0;
+  const length: unknown = Reflect.get(Object(value), "length");
+  return (
+    typeof length === "number" &&
+    Number.isSafeInteger(length) &&
+    length >= 0
+  );
 }
 
 export function assertArrayLike(
