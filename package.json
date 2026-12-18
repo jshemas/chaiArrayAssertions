@@ -1,9 +1,8 @@
 {
   "name": "chai-array-assertions",
   "version": "1.0.0",
-  "description": "",
+  "description": "Chai plugin for asserting that some or all elements of arrays and array-like values satisfy standard Chai assertions.",
   "license": "MIT",
-  "author": "",
   "funding": "https://github.com/sponsors/jshemas",
   "main": "./dist/cjs/index.cjs",
   "types": "./types/index.d.ts",
@@ -15,14 +14,6 @@
     "eslint:fix": "eslint . --ext .js,.ts --fix",
     "eslint": "eslint . --ext .js,.ts",
     "test": "npm run build && npm run build:declaration && tsc --project tsconfig.tests.json --noEmit && mocha \"tests/**/*.test.mjs\""
-  },
-  "exports": {
-    ".": {
-      "types": "./types/index.d.ts",
-      "import": "./dist/esm/index.mjs",
-      "require": "./dist/cjs/index.cjs"
-    },
-    "./types": "./types/lib/types.d.ts"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
@@ -40,5 +31,40 @@
     "sinon": "^22.1.0",
     "ts-node": "^10.9.2",
     "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "/dist",
+    "/types",
+    "index.ts",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./types": "./types/lib/types.d.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/jshemas/chaiArrayAssertions.git",
+    "web": "http://github.com/jshemas/chaiArrayAssertions"
+  },
+  "keywords": [
+    "chai",
+    "chai-plugin",
+    "array",
+    "array-like",
+    "assertions",
+    "testing"
+  ],
+  "author": {
+    "name": "Josh Shemas",
+    "email": "jjs90jjs@gmail.com",
+    "url": "https://github.com/jshemas"
   }
 }
