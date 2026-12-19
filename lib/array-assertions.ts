@@ -81,6 +81,45 @@ export function installArrayAssertionOverrides(
     };
   }
 
+  function clampIndex(value: unknown, minimum: number, maximum: number): number {
+    if (typeof value !== "number" || !Number.isSafeInteger(value)) {
+      return minimum;
+    }
+    return Math.min(Math.max(value, minimum), maximum);
+  }
+
+  function applyRange(
+    arrayObject: ArrayLikeValue,
+    range: unknown,
+  ): ArrayLikeValue {
+    if (!range || typeof range !== "object") {
+      return arrayObject;
+    }
+
+    const { start, end } = range as { start?: unknown; end?: unknown };
+    if (arrayObject.length === 0) {
+      return { length: 0 };
+    }
+
+    const first = clampIndex(start, 0, arrayObject.length - 1);
+    const last =
+      end === undefined
+        ? arrayObject.length - 1
+        : clampIndex(end, 0, arrayObject.length - 1);
+
+    if (first > last) {
+      return { length: 0 };
+    }
+
+    const ranged: { length: number; [index: number]: unknown } = {
+      length: last - first + 1,
+    };
+    for (let index = 0; index < ranged.length; index++) {
+      ranged[index] = arrayObject[first + index];
+    }
+    return ranged;
+  }
+
   function createScopedMethod(
     methodName: string,
     scope: Scope,
@@ -119,7 +158,10 @@ export function installArrayAssertionOverrides(
         utils.flag<ChainFlags | false | undefined>(scopeFlags, flagName),
       );
 
-      const arrayObject = getArrayLike(this, Assertion, utils, scope);
+      const arrayObject = applyRange(
+        getArrayLike(this, Assertion, utils, scope),
+        utils.flag<unknown>(scopeFlags, "arrayRange"),
+      );
       const { length } = arrayObject;
       const negate = utils.flag<boolean>(scopeFlags, "negate");
 

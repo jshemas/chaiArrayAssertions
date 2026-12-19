@@ -52,6 +52,25 @@ expect([false, false]).to.have.all.false;
 expect([false, true, false]).to.have.all.a("boolean");
 ```
 
+Use `.all(depth)` to traverse that many nested array levels:
+
+```js
+expect([[1], [1]]).to.all(2).equal(1);
+expect([[[1]], [[1]]]).to.all(3).equal(1);
+```
+
+Use `.each(start, end)` to assert over an inclusive index range. `.each` without
+arguments is a synonym for `.all`; with one argument, the range runs from that
+start index through the end of the array.
+
+```js
+expect([1, 2, 99]).to.each(0, 1).below(3);
+expect([99, 1, 2]).to.each(1).below(3);
+```
+
+Range indices are clamped to the valid array bounds. A reversed range contains
+no elements.
+
 The existential chain is also available as `.thing`, `.item`, `.one`, and
 `.some`:
 

@@ -8,10 +8,13 @@ export default function chaiArrayAssertions(chai: ChaiApi, utils: ChaiUtils): vo
 
   installArrayAssertionOverrides(Assertion, utils);
 
-  const { assertSomething, chainSomething, chainAll } = createChainMethods(
-    Assertion,
-    utils,
-  );
+  const {
+    assertSomething,
+    chainSomething,
+    chainAll,
+    chainAllDepth,
+    chainAllRange,
+  } = createChainMethods(Assertion, utils);
 
   for (const methodName of [
     "something",
@@ -30,5 +33,6 @@ export default function chaiArrayAssertions(chai: ChaiApi, utils: ChaiUtils): vo
     }
   }
 
-  Assertion.addChainableMethod("all", null, chainAll);
+  Assertion.addChainableMethod("all", chainAllDepth, chainAll);
+  Assertion.addChainableMethod("each", chainAllRange, chainAll);
 }

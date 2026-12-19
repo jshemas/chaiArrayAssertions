@@ -4,7 +4,13 @@ import { installArrayAssertionOverrides } from "../dist/esm/lib/array-assertions
 import { createChainMethods } from "../dist/esm/lib/chains.js";
 
 const { Assertion } = chai;
-const { assertSomething, chainAll, chainSomething } = createChainMethods(
+const {
+  assertSomething,
+  chainAll,
+  chainAllDepth,
+  chainAllRange,
+  chainSomething,
+} = createChainMethods(
   Assertion,
   chai.util,
 );
@@ -15,7 +21,8 @@ Assertion.addChainableMethod(
   assertSomething,
   chainSomething,
 );
-Assertion.addChainableMethod("all", null, chainAll);
+Assertion.addChainableMethod("all", chainAllDepth, chainAll);
+Assertion.addChainableMethod("each", chainAllRange, chainAll);
 
 describe("array assertion method overrides", function () {
   it("passes when some element satisfies the assertion", function () {
@@ -70,6 +77,26 @@ describe("array assertion method overrides", function () {
     chai.expect([[], [], []]).to.have.all.lengthOf(0);
     assert.throws(
       () => chai.expect([[], [1], []]).to.have.all.lengthOf(0),
+      chai.AssertionError,
+    );
+  });
+
+  it("supports numeric nested all depths", function () {
+    chai.expect([[1], [1]]).to.all(2).equal(1);
+    chai.expect([[[1]], [[1]]]).to.all(3).equal(1);
+    assert.throws(
+      () => chai.expect([[1], [2]]).to.all(2).equal(1),
+      chai.AssertionError,
+    );
+  });
+
+  it("supports each as all and inclusive clamped ranges", function () {
+    chai.expect([1, 2, 99]).to.each(0, 1).below(3);
+    chai.expect([99, 1, 2]).to.each(1).below(3);
+    chai.expect([1, 2, 99]).to.each(20, 30).equal(99);
+    chai.expect([1, 1]).to.each.equal(1);
+    assert.throws(
+      () => chai.expect([1, 99, 2]).to.each(0, 1).below(3),
       chai.AssertionError,
     );
   });

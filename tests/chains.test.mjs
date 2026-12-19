@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import * as chai from "../node_modules/chai/index.js?chains-tests";
 import { createChainMethods } from "../dist/esm/lib/chains.js";
 
-const { assertSomething, chainAll, chainSomething } = createChainMethods(
+const {
+  assertSomething,
+  chainAll,
+  chainAllDepth,
+  chainAllRange,
+  chainSomething,
+} = createChainMethods(
   chai.Assertion,
   chai.util,
 );
@@ -39,5 +45,21 @@ describe("array assertion chain methods", function () {
       () => assertSomething.call(new chai.Assertion([])),
       chai.AssertionError,
     );
+  });
+
+  it("creates additional scopes for numeric all depths", function () {
+    const assertion = new chai.Assertion([[1]]);
+    chainAll.call(assertion);
+    chainAllDepth.call(assertion, 3);
+    assert.ok(chai.util.flag(assertion, "arrayAll"));
+  });
+
+  it("stores an inclusive range on the latest all scope", function () {
+    const assertion = new chai.Assertion([1, 2, 3]);
+    chainAll.call(assertion);
+    chainAllRange.call(assertion, 1, 2);
+
+    const scope = chai.util.flag(assertion, "arrayAll");
+    assert.deepEqual(chai.util.flag(scope, "arrayRange"), { start: 1, end: 2 });
   });
 });

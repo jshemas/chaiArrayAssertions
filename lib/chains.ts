@@ -14,6 +14,8 @@ export function createChainMethods(
   assertSomething: (this: ChaiAssertion) => void;
   chainSomething: (this: ChaiAssertion) => void;
   chainAll: (this: ChaiAssertion) => void;
+  chainAllDepth: (this: ChaiAssertion, depth: unknown) => void;
+  chainAllRange: (this: ChaiAssertion, start?: unknown, end?: unknown) => void;
 } {
   function chainScope(this: ChaiAssertion, scope: Scope): void {
     const flagName = scopeFlag(scope);
@@ -62,6 +64,44 @@ export function createChainMethods(
     chainScope.call(this, "all");
   }
 
+  function chainAllDepth(this: ChaiAssertion, depth: unknown): void {
+    if (
+      typeof depth !== "number" ||
+      !Number.isSafeInteger(depth) ||
+      depth < 1
+    ) {
+      throw new TypeError("all depth must be a positive safe integer");
+    }
+
+    for (let level = 1; level < depth; level++) {
+      chainAll.call(this);
+    }
+  }
+
+  function chainAllRange(
+    this: ChaiAssertion,
+    start?: unknown,
+    end?: unknown,
+  ): void {
+    let lastScope: ChainFlags | undefined;
+    let scope = utils.flag<ChainFlags | false | undefined>(
+      this,
+      "arrayAll",
+    );
+
+    while (scope) {
+      lastScope = scope;
+      scope = utils.flag<ChainFlags | false | undefined>(
+        scope,
+        "arrayAll",
+      );
+    }
+
+    if (lastScope) {
+      utils.flag(lastScope, "arrayRange", { start, end });
+    }
+  }
+
   function assertSomething(this: ChaiAssertion): void {
     const somethingFlags = utils.flag<ChainFlags | false | undefined>(
       this,
@@ -81,5 +121,11 @@ export function createChainMethods(
     );
   }
 
-  return { assertSomething, chainSomething, chainAll };
+  return {
+    assertSomething,
+    chainSomething,
+    chainAll,
+    chainAllDepth,
+    chainAllRange,
+  };
 }
