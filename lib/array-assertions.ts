@@ -145,6 +145,7 @@ export function installArrayAssertionOverrides(
       const arrayAssert = createArrayAssert(scope, negate, arrayObject);
       let assertionError: unknown;
       let item: unknown;
+      const propertyValues: unknown[] = [];
 
       for (let index = 0; index < length; index++) {
         item = arrayObject[index];
@@ -155,6 +156,14 @@ export function installArrayAssertionOverrides(
           arrayMethod.apply(itemAssertion, args);
         } catch (error) {
           assertionError = error;
+        }
+
+        if (
+          methodName === "property" &&
+          args.length === 1 &&
+          !assertionError
+        ) {
+          propertyValues.push(utils.flag<unknown>(itemAssertion, "object"));
         }
 
         if (scope === "something" && !assertionError) {
@@ -175,6 +184,10 @@ export function installArrayAssertionOverrides(
             );
           }
 
+          if (propertyValues.length > 0) {
+            utils.flag(this, "object", propertyValues);
+            utils.flag(this, flagName, scopeFlags);
+          }
           return;
         }
 
@@ -196,6 +209,17 @@ export function installArrayAssertionOverrides(
 
       if (scope === "something" && !negate) {
         throw toError(assertionError);
+      }
+
+      if (
+        scope === "all" &&
+        !negate &&
+        methodName === "property" &&
+        args.length === 1 &&
+        propertyValues.length === length
+      ) {
+        utils.flag(this, "object", propertyValues);
+        utils.flag(this, flagName, scopeFlags);
       }
 
       if (scope === "all" && negate) {

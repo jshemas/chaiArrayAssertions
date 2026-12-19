@@ -37,6 +37,22 @@ describe("array assertion method overrides", function () {
     );
   });
 
+  it("applies type assertions to properties of every element", function () {
+    chai.expect([
+      { deleted_at: new Date("2020-01-01") },
+      { deleted_at: new Date("2021-01-01") },
+    ]).to.have.all.property("deleted_at").that.is.a("date");
+
+    assert.throws(
+      () =>
+        chai.expect([
+          { deleted_at: new Date("2020-01-01") },
+          { deleted_at: "2021-01-01" },
+        ]).to.have.all.property("deleted_at").that.is.a("date"),
+      chai.AssertionError,
+    );
+  });
+
   it("applies lengthOf assertions to nested array elements", function () {
     chai.expect([[], [], []]).to.have.all.lengthOf(0);
     assert.throws(

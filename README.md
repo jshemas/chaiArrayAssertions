@@ -44,6 +44,8 @@ Use `.all` to assert that every element satisfies the following assertion:
 expect([2, 4, 6]).to.have.all.above(0);
 expect([{ active: true }, { active: true }])
   .to.have.all.property("active", true);
+expect([{ deleted_at: new Date() }, { deleted_at: new Date() }])
+  .to.have.all.property("deleted_at").that.is.a("date");
 expect(["abc", "bcd"]).to.have.all.include("bc");
 ```
 
@@ -67,6 +69,8 @@ expect([1, 2, 3]).to.not.have.all.above(2);
   an empty collection.
 - `.all` passes only when every element matches. It passes for an empty
   collection, following the usual “every element” semantics.
+- Chained assertions continue from the selected property, so
+  `.property("deleted_at").that.is.a("date")` checks each property's type.
 - Assertions are applied to JavaScript arrays and array-like values with a
   non-negative safe-integer `length`.
 - Chai's native `.all.keys(...)` assertion remains available for checking
