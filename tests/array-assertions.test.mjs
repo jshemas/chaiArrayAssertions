@@ -37,6 +37,14 @@ describe("array assertion method overrides", function () {
     );
   });
 
+  it("applies lengthOf assertions to nested array elements", function () {
+    chai.expect([[], [], []]).to.have.all.lengthOf(0);
+    assert.throws(
+      () => chai.expect([[], [1], []]).to.have.all.lengthOf(0),
+      chai.AssertionError,
+    );
+  });
+
   it("supports include and contain after all", function () {
     chai.expect(["abc", "bcd"]).to.all.include("bc");
     chai.expect(["abc", "bcd"]).to.all.contain("bc");

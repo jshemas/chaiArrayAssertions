@@ -33,6 +33,7 @@ export function installArrayAssertionOverrides(
   ): ChaiAssertion {
     const assertion = new Assertion(item);
     utils.transferFlags(baseAssertion, assertion, false);
+    utils.flag(assertion, "object", item);
     assertion.assert = assert;
 
     if (negate) {
@@ -232,6 +233,8 @@ export function installArrayAssertionOverrides(
     "contain",
     "contains",
     "includes",
+    "length",
+    "lengthOf",
   ];
 
   for (const methodName of chainableMethodNames) {
