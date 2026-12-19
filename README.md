@@ -105,6 +105,29 @@ await chai
 
 Promise assertions should be awaited or returned from an async test.
 
+## sinon-chai
+
+Array assertions can also scope assertions provided by `sinon-chai`. Register
+both plugins before using the assertions:
+
+```js
+import * as chai from "chai";
+import sinonChai from "sinon-chai";
+import sinon from "sinon";
+import chaiArrayAssertions from "chai-array-assertions";
+
+chai.use(chaiArrayAssertions);
+chai.use(sinonChai);
+
+const spies = [sinon.spy(), sinon.spy(), sinon.spy()];
+spies.forEach((spy) => spy());
+
+chai.expect(spies).to.all.have.been.called;
+chai.expect(spies).to.all.have.been.calledOnce;
+```
+
+Plugin registration order is supported for both plugins.
+
 ## Behavior
 
 - `.include.something` passes when at least one element matches. It fails for

@@ -22,8 +22,61 @@ function toError(error: unknown): Error {
 export function installArrayAssertionOverrides(
   Assertion: AssertionConstructor,
   utils: ChaiUtils,
-): void {
+): () => void {
   const assertionPrototype = Assertion.prototype;
+  const refreshedMethods = new Map<string, unknown>();
+  const refreshedProperties = new Set<string>();
+  const chainPropertyNames = new Set([
+    "not",
+    "deep",
+    "nested",
+    "own",
+    "ordered",
+    "any",
+    "all",
+    "have",
+    "be",
+    "been",
+    "is",
+    "that",
+    "which",
+    "and",
+    "with",
+  ]);
+
+  function overwritePropertyForScope(
+    propertyName: string,
+    scope: Scope,
+  ): void {
+    Assertion.overwriteProperty(propertyName, (original) =>
+      createScopedMethod(propertyName, scope, function () {
+        return original.call(this);
+      }),
+    );
+  }
+
+  function installPropertyScopes(propertyName: string): void {
+    const descriptor = Object.getOwnPropertyDescriptor(
+      assertionPrototype,
+      propertyName,
+    );
+    if (refreshedMethods.has(propertyName)) {
+      return;
+    }
+    if (typeof descriptor?.value === "function") {
+      return;
+    }
+    if (
+      chainPropertyNames.has(propertyName) ||
+      refreshChainableNames.has(propertyName) ||
+      refreshedProperties.has(propertyName)
+    ) {
+      return;
+    }
+    overwritePropertyForScope(propertyName, "something");
+    overwritePropertyForScope(propertyName, "all");
+    refreshedProperties.add(propertyName);
+  }
 
   function copyAssertion(
     baseAssertion: ChaiAssertion,
@@ -57,13 +110,14 @@ export function installArrayAssertionOverrides(
       ...args: unknown[]
     ): void {
       const [test, positive, negative, expected, actual] = args;
-      if (typeof positive !== "string") {
-        throw new TypeError(
-          "Chai assertion did not provide a positive message",
-        );
-      }
-
-      const negativeMessage = typeof negative === "string" ? negative : "";
+      const positiveMessage =
+        typeof positive === "string"
+          ? positive
+          : "expected #{this} to satisfy the assertion";
+      const negativeMessage =
+        typeof negative === "string"
+          ? negative
+          : "expected #{this} not to satisfy the assertion";
       const replacement =
         scope === "something"
           ? `${negate ? "no" : "an"} element of #{this}`
@@ -73,8 +127,14 @@ export function installArrayAssertionOverrides(
       assertionPrototype.assert.call(
         this,
         test,
-        (negate ? negativeMessage : positive).replace("#{this}", replacement),
-        (negate ? positive : negativeMessage).replace("#{this}", replacement),
+        (negate ? negativeMessage : positiveMessage).replace(
+          "#{this}",
+          replacement,
+        ),
+        (negate ? positiveMessage : negativeMessage).replace(
+          "#{this}",
+          replacement,
+        ),
         expected,
         actual,
       );
@@ -293,14 +353,6 @@ export function installArrayAssertionOverrides(
     );
   }
 
-  function overwritePropertyForScope(propertyName: string, scope: Scope): void {
-    Assertion.overwriteProperty(propertyName, (original) =>
-      createScopedMethod(propertyName, scope, function () {
-        return original.call(this);
-      }),
-    );
-  }
-
   const chainableMethodNames = [
     "a",
     "an",
@@ -311,12 +363,26 @@ export function installArrayAssertionOverrides(
     "length",
     "lengthOf",
   ];
+  const refreshChainableNames = new Set([
+    ...chainableMethodNames,
+    "all",
+    "each",
+    "something",
+    "thing",
+    "item",
+    "one",
+    "some",
+    "any",
+  ]);
 
   for (const methodName of chainableMethodNames) {
     overwriteChainableForScope(methodName, "something");
     overwriteChainableForScope(methodName, "all");
+    refreshedMethods.set(
+      methodName,
+      Object.getOwnPropertyDescriptor(assertionPrototype, methodName)?.value,
+    );
   }
-
   const methodNames = Object.getOwnPropertyNames(assertionPrototype).filter(
     (propertyName) =>
       typeof Object.getOwnPropertyDescriptor(assertionPrototype, propertyName)
@@ -327,11 +393,47 @@ export function installArrayAssertionOverrides(
     if (!chainableMethodNames.includes(methodName)) {
       overwriteForScope(methodName, "something");
       overwriteForScope(methodName, "all");
+      refreshedMethods.set(
+        methodName,
+        Object.getOwnPropertyDescriptor(assertionPrototype, methodName)?.value,
+      );
     }
   }
 
-  for (const propertyName of ["true", "false"]) {
-    overwritePropertyForScope(propertyName, "something");
-    overwritePropertyForScope(propertyName, "all");
+  const propertyNamesAtInstall = new Set(
+    Object.getOwnPropertyNames(assertionPrototype),
+  );
+  const sinonPropertyNames = new Set([
+    "called",
+    "calledOnce",
+    "calledTwice",
+    "calledThrice",
+    "calledWithNew",
+  ]);
+
+  for (const propertyName of [
+    "true",
+    "false",
+    ...sinonPropertyNames,
+  ]) {
+    if (propertyNamesAtInstall.has(propertyName)) {
+      installPropertyScopes(propertyName);
+    }
   }
+
+  return (): void => {
+    for (const propertyName of Object.getOwnPropertyNames(assertionPrototype)) {
+      const descriptor = Object.getOwnPropertyDescriptor(
+        assertionPrototype,
+        propertyName,
+      );
+      if (
+        typeof descriptor?.get === "function" &&
+        !propertyNamesAtInstall.has(propertyName) &&
+        sinonPropertyNames.has(propertyName)
+      ) {
+        installPropertyScopes(propertyName);
+      }
+    }
+  };
 }

@@ -10,6 +10,7 @@ import type {
 export function createChainMethods(
   Assertion: AssertionConstructor,
   utils: ChaiUtils,
+  refreshArrayScopes: () => void = () => undefined,
 ): {
   assertSomething: (this: ChaiAssertion) => void;
   chainSomething: (this: ChaiAssertion) => void;
@@ -60,6 +61,18 @@ export function createChainMethods(
   }
 
   function chainAll(this: ChaiAssertion): void {
+    if (utils.flag<boolean>(this, "eventually")) {
+      utils.flag(this, "all", true);
+      chainScope.call(this, "all");
+      return;
+    }
+    const object = utils.flag<unknown>(this, "object");
+    const isPromise = object !== null &&
+      (typeof object === "object" || typeof object === "function") &&
+      typeof Reflect.get(Object(object), "then") === "function";
+    if (!isPromise) {
+      refreshArrayScopes();
+    }
     utils.flag(this, "all", true);
     chainScope.call(this, "all");
   }

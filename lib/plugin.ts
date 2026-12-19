@@ -6,7 +6,7 @@ export default function chaiArrayAssertions(chai: ChaiApi, utils: ChaiUtils): vo
   const { Assertion } = chai;
   const assertionPrototype = Assertion.prototype;
 
-  installArrayAssertionOverrides(Assertion, utils);
+  const refreshArrayScopes = installArrayAssertionOverrides(Assertion, utils);
 
   const {
     assertSomething,
@@ -14,7 +14,7 @@ export default function chaiArrayAssertions(chai: ChaiApi, utils: ChaiUtils): vo
     chainAll,
     chainAllDepth,
     chainAllRange,
-  } = createChainMethods(Assertion, utils);
+  } = createChainMethods(Assertion, utils, refreshArrayScopes);
 
   for (const methodName of [
     "something",
