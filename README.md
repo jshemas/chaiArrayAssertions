@@ -35,6 +35,7 @@ expect([1, 2, 3]).to.include.something.equal(2);
 expect([1, 2, 3]).to.contain.something.above(2);
 expect([{ id: 1 }, { id: 2 }])
   .to.include.something.have.property("id", 2);
+expect(["abc", "bcd"]).to.include.something.include("bc");
 ```
 
 Use `.all` to assert that every element satisfies the following assertion:
@@ -43,6 +44,7 @@ Use `.all` to assert that every element satisfies the following assertion:
 expect([2, 4, 6]).to.have.all.above(0);
 expect([{ active: true }, { active: true }])
   .to.have.all.property("active", true);
+expect(["abc", "bcd"]).to.have.all.include("bc");
 ```
 
 The existential chain is also available as `.thing`, `.item`, `.one`, and

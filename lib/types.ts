@@ -35,6 +35,11 @@ export interface AssertionConstructor {
     name: string,
     factory: (original: AssertionMethod) => AssertionMethod,
   ): void;
+  overwriteChainableMethod(
+    name: string,
+    methodFactory: (original: AssertionMethod) => AssertionMethod,
+    chainingBehaviorFactory: (original: AssertionMethod) => AssertionMethod,
+  ): void;
 }
 
 export interface ChaiApi {

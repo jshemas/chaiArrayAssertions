@@ -80,137 +80,163 @@ export function installArrayAssertionOverrides(
     };
   }
 
+  function createScopedMethod(
+    methodName: string,
+    scope: Scope,
+    original: AssertionMethod,
+  ): AssertionMethod {
+    return function arrayMethod(
+      this: ChaiAssertion,
+      ...args: unknown[]
+    ): unknown {
+      if (utils.flag<boolean>(this, "chaiArraySkipScope")) {
+        return original.apply(this, args);
+      }
+
+      const flagName = scopeFlag(scope);
+      const scopeFlags = utils.flag<ChainFlags | false | undefined>(
+        this,
+        flagName,
+      );
+      if (!scopeFlags) {
+        return original.apply(this, args);
+      }
+
+      if (scope === "all" && methodName === "keys") {
+        utils.flag(this, flagName, false);
+        utils.flag(this, "chaiArraySkipScope", true);
+        try {
+          return original.apply(this, args);
+        } finally {
+          utils.flag(this, "chaiArraySkipScope", false);
+        }
+      }
+
+      utils.flag(
+        this,
+        flagName,
+        utils.flag<ChainFlags | false | undefined>(scopeFlags, flagName),
+      );
+
+      const arrayObject = getArrayLike(this, Assertion, utils, scope);
+      const { length } = arrayObject;
+      const negate = utils.flag<boolean>(scopeFlags, "negate");
+
+      if (scope === "something") {
+        if (negate && length === 0) {
+          return;
+        }
+
+        new Assertion(arrayObject).assert(
+          length > 0,
+          "expected #{this} to contain something",
+        );
+      } else if (!negate && length === 0) {
+        return;
+      } else if (negate && length === 0) {
+        new Assertion(arrayObject).assert(
+          false,
+          "expected not all elements of #{this} to satisfy the assertion",
+        );
+        return;
+      }
+
+      const arrayAssert = createArrayAssert(scope, negate, arrayObject);
+      let assertionError: unknown;
+      let item: unknown;
+
+      for (let index = 0; index < length; index++) {
+        item = arrayObject[index];
+        const itemAssertion = copyAssertion(this, item, arrayAssert);
+        assertionError = null;
+
+        try {
+          arrayMethod.apply(itemAssertion, args);
+        } catch (error) {
+          assertionError = error;
+        }
+
+        if (scope === "something" && !assertionError) {
+          if (negate) {
+            if (!utils.flag(scopeFlags, "something")) {
+              const negatedItemAssertion = copyAssertion(
+                this,
+                item,
+                arrayAssert,
+                true,
+              );
+              arrayMethod.apply(negatedItemAssertion, args);
+            }
+
+            new Assertion(arrayObject).assert(
+              false,
+              "expected no element of #{this} to satisfy the assertion",
+            );
+          }
+
+          return;
+        }
+
+        if (scope === "all" && assertionError) {
+          if (!negate) {
+            if (!utils.flag(scopeFlags, "arrayAll")) {
+              throw toError(assertionError);
+            }
+
+            new Assertion(arrayObject).assert(
+              false,
+              "expected all elements of #{this} to satisfy the assertion",
+            );
+          }
+
+          return;
+        }
+      }
+
+      if (scope === "something" && !negate) {
+        throw toError(assertionError);
+      }
+
+      if (scope === "all" && negate) {
+        const negatedItemAssertion = copyAssertion(
+          this,
+          item,
+          arrayAssert,
+          true,
+        );
+        arrayMethod.apply(negatedItemAssertion, args);
+        new Assertion(arrayObject).assert(
+          false,
+          "expected not all elements of #{this} to satisfy the assertion",
+        );
+      }
+    };
+  }
+
   function overwriteForScope(methodName: string, scope: Scope): void {
-    Assertion.overwriteMethod(methodName, (original) => {
-      const arrayMethod: AssertionMethod = function arrayMethod(
-        this: ChaiAssertion,
-        ...args: unknown[]
-      ): unknown {
-        if (utils.flag<boolean>(this, "chaiArraySkipScope")) {
-          return original.apply(this, args);
-        }
+    Assertion.overwriteMethod(methodName, (original) =>
+      createScopedMethod(methodName, scope, original),
+    );
+  }
 
-        const flagName = scopeFlag(scope);
-        const scopeFlags = utils.flag<ChainFlags | false | undefined>(
-          this,
-          flagName,
-        );
-        if (!scopeFlags) {
-          return original.apply(this, args);
-        }
+  function overwriteChainableForScope(methodName: string, scope: Scope): void {
+    Assertion.overwriteChainableMethod(
+      methodName,
+      (original) => createScopedMethod(methodName, scope, original),
+      (original) => original,
+    );
+  }
 
-        if (scope === "all" && methodName === "keys") {
-          utils.flag(this, flagName, false);
-          utils.flag(this, "chaiArraySkipScope", true);
-          try {
-            return original.apply(this, args);
-          } finally {
-            utils.flag(this, "chaiArraySkipScope", false);
-          }
-        }
+  const chainableMethodNames = [
+    "include",
+    "contain",
+    "contains",
+    "includes",
+  ];
 
-        utils.flag(
-          this,
-          flagName,
-          utils.flag<ChainFlags | false | undefined>(scopeFlags, flagName),
-        );
-
-        const arrayObject = getArrayLike(this, Assertion, utils, scope);
-        const { length } = arrayObject;
-        const negate = utils.flag<boolean>(scopeFlags, "negate");
-
-        if (scope === "something") {
-          if (negate && length === 0) {
-            return;
-          }
-
-          new Assertion(arrayObject).assert(
-            length > 0,
-            "expected #{this} to contain something",
-          );
-        } else if (!negate && length === 0) {
-          return;
-        } else if (negate && length === 0) {
-          new Assertion(arrayObject).assert(
-            false,
-            "expected not all elements of #{this} to satisfy the assertion",
-          );
-          return;
-        }
-
-        const arrayAssert = createArrayAssert(scope, negate, arrayObject);
-        let assertionError: unknown;
-        let item: unknown;
-
-        for (let index = 0; index < length; index++) {
-          item = arrayObject[index];
-          const itemAssertion = copyAssertion(this, item, arrayAssert);
-          assertionError = null;
-
-          try {
-            arrayMethod.apply(itemAssertion, args);
-          } catch (error) {
-            assertionError = error;
-          }
-
-          if (scope === "something" && !assertionError) {
-            if (negate) {
-              if (!utils.flag(scopeFlags, "something")) {
-                const negatedItemAssertion = copyAssertion(
-                  this,
-                  item,
-                  arrayAssert,
-                  true,
-                );
-                arrayMethod.apply(negatedItemAssertion, args);
-              }
-
-              new Assertion(arrayObject).assert(
-                false,
-                "expected no element of #{this} to satisfy the assertion",
-              );
-            }
-
-            return;
-          }
-
-          if (scope === "all" && assertionError) {
-            if (!negate) {
-              if (!utils.flag(scopeFlags, "arrayAll")) {
-                throw toError(assertionError);
-              }
-
-              new Assertion(arrayObject).assert(
-                false,
-                "expected all elements of #{this} to satisfy the assertion",
-              );
-            }
-
-            return;
-          }
-        }
-
-        if (scope === "something" && !negate) {
-          throw toError(assertionError);
-        }
-
-        if (scope === "all" && negate) {
-          const negatedItemAssertion = copyAssertion(
-            this,
-            item,
-            arrayAssert,
-            true,
-          );
-          arrayMethod.apply(negatedItemAssertion, args);
-          new Assertion(arrayObject).assert(
-            false,
-            "expected not all elements of #{this} to satisfy the assertion",
-          );
-        }
-      };
-
-      return arrayMethod;
-    });
+  for (const methodName of chainableMethodNames) {
+    overwriteChainableForScope(methodName, "something");
+    overwriteChainableForScope(methodName, "all");
   }
 
   const methodNames = Object.getOwnPropertyNames(assertionPrototype).filter(
@@ -220,7 +246,9 @@ export function installArrayAssertionOverrides(
   );
 
   for (const methodName of methodNames) {
-    overwriteForScope(methodName, "something");
-    overwriteForScope(methodName, "all");
+    if (!chainableMethodNames.includes(methodName)) {
+      overwriteForScope(methodName, "something");
+      overwriteForScope(methodName, "all");
+    }
   }
 }

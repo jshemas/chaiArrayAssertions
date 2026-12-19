@@ -37,11 +37,39 @@ describe("array assertion method overrides", function () {
     );
   });
 
+  it("supports include and contain after all", function () {
+    chai.expect(["abc", "bcd"]).to.all.include("bc");
+    chai.expect(["abc", "bcd"]).to.all.contain("bc");
+    assert.throws(
+      () => chai.expect(["abc", "de"]).to.all.include("bc"),
+      chai.AssertionError,
+    );
+  });
+
+  it("supports include and contain after something", function () {
+    chai.expect(["abc", "de"]).to.include.something.include("bc");
+    chai.expect(["abc", "de"]).to.include.something.contain("bc");
+    assert.throws(
+      () => chai.expect(["abc", "de"]).to.include.something.include("xy"),
+      chai.AssertionError,
+    );
+  });
+
   it("handles negated and empty array assertions", function () {
     chai.expect([1, 2]).to.not.include.something.equal(3);
     chai.expect([]).to.have.all.equal(1);
+    chai.expect(["abc", "de"]).to.not.all.include("xy");
+    chai.expect(["abc", "de"]).to.not.include.something.include("xy");
     assert.throws(
       () => chai.expect([1, 2]).to.not.include.something.equal(2),
+      chai.AssertionError,
+    );
+    assert.throws(
+      () => chai.expect(["abc", "bcd"]).to.not.all.include("bc"),
+      chai.AssertionError,
+    );
+    assert.throws(
+      () => chai.expect(["abc", "de"]).to.not.include.something.include("bc"),
       chai.AssertionError,
     );
     assert.throws(
