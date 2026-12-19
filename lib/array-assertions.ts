@@ -151,7 +151,6 @@ export function installArrayAssertionOverrides(
         item = arrayObject[index];
         const itemAssertion = copyAssertion(this, item, arrayAssert);
         assertionError = null;
-
         try {
           arrayMethod.apply(itemAssertion, args);
         } catch (error) {
@@ -253,6 +252,8 @@ export function installArrayAssertionOverrides(
   }
 
   const chainableMethodNames = [
+    "a",
+    "an",
     "include",
     "contain",
     "contains",
