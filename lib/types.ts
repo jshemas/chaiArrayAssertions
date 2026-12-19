@@ -35,6 +35,10 @@ export interface AssertionConstructor {
     name: string,
     factory: (original: AssertionMethod) => AssertionMethod,
   ): void;
+  overwriteProperty(
+    name: string,
+    factory: (original: () => unknown) => () => unknown,
+  ): void;
   overwriteChainableMethod(
     name: string,
     methodFactory: (original: AssertionMethod) => AssertionMethod,

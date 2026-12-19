@@ -15,6 +15,7 @@ export interface AssertionConstructor {
     prototype: ChaiAssertion;
     addChainableMethod(name: string, method: AssertionMethod | null, chainingBehavior?: AssertionMethod): void;
     overwriteMethod(name: string, factory: (original: AssertionMethod) => AssertionMethod): void;
+    overwriteProperty(name: string, factory: (original: () => unknown) => () => unknown): void;
     overwriteChainableMethod(name: string, methodFactory: (original: AssertionMethod) => AssertionMethod, chainingBehaviorFactory: (original: AssertionMethod) => AssertionMethod): void;
 }
 export interface ChaiApi {

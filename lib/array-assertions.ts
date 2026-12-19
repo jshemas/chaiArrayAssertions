@@ -251,6 +251,14 @@ export function installArrayAssertionOverrides(
     );
   }
 
+  function overwritePropertyForScope(propertyName: string, scope: Scope): void {
+    Assertion.overwriteProperty(propertyName, (original) =>
+      createScopedMethod(propertyName, scope, function () {
+        return original.call(this);
+      }),
+    );
+  }
+
   const chainableMethodNames = [
     "a",
     "an",
@@ -278,5 +286,10 @@ export function installArrayAssertionOverrides(
       overwriteForScope(methodName, "something");
       overwriteForScope(methodName, "all");
     }
+  }
+
+  for (const propertyName of ["true", "false"]) {
+    overwritePropertyForScope(propertyName, "something");
+    overwritePropertyForScope(propertyName, "all");
   }
 }

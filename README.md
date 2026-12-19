@@ -47,6 +47,9 @@ expect([{ active: true }, { active: true }])
 expect([{ deleted_at: new Date() }, { deleted_at: new Date() }])
   .to.have.all.property("deleted_at").that.is.a("date");
 expect(["abc", "bcd"]).to.have.all.include("bc");
+expect([true, true]).to.have.all.true;
+expect([false, false]).to.have.all.false;
+expect([false, true, false]).to.have.all.a("boolean");
 ```
 
 The existential chain is also available as `.thing`, `.item`, `.one`, and

@@ -37,6 +37,19 @@ describe("array assertion method overrides", function () {
     );
   });
 
+  it("applies true and false properties to every element", function () {
+    chai.expect([true, true]).to.have.all.true;
+    chai.expect([false, false]).to.have.all.false;
+    assert.throws(
+      () => chai.expect([true, false]).to.have.all.true,
+      chai.AssertionError,
+    );
+    assert.throws(
+      () => chai.expect([false, true]).to.have.all.false,
+      chai.AssertionError,
+    );
+  });
+
   it("applies type assertions to properties of every element", function () {
     chai.expect([
       { deleted_at: new Date("2020-01-01") },
