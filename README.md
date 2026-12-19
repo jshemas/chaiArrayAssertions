@@ -63,6 +63,26 @@ expect([1, 2, 3]).to.not.include.something.equal(4);
 expect([1, 2, 3]).to.not.have.all.above(2);
 ```
 
+## chai-as-promised
+
+Array assertions can be used with promises by registering
+`chai-as-promised` after `chai-array-assertions`:
+
+```js
+import * as chai from "chai";
+import chaiAsPromised from "chai-as-promised";
+import chaiArrayAssertions from "chai-array-assertions";
+
+chai.use(chaiArrayAssertions);
+chai.use(chaiAsPromised);
+
+await chai
+  .expect(Promise.resolve([{ test: "test" }, { test: "test" }]))
+  .to.eventually.all.have.property("test", "test");
+```
+
+Promise assertions should be awaited or returned from an async test.
+
 ## Behavior
 
 - `.include.something` passes when at least one element matches. It fails for
