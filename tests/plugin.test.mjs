@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import * as chai from "../node_modules/chai/index.js?plugin-tests";
-import plugin from "../dist/esm/lib/plugin.js";
+import * as pluginModule from "../dist/esm/lib/plugin.js";
 
 describe("plugin registration", function () {
   it("installs the array assertion chains and is safe to register twice", function () {
+    const pluginExport = pluginModule.default ?? pluginModule;
+    const plugin = pluginExport.default ?? pluginExport;
     chai.use(plugin);
     chai.use(plugin);
 

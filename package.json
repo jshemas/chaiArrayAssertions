@@ -4,13 +4,14 @@
   "description": "Chai plugin for asserting that some or all elements of arrays and array-like values satisfy standard Chai assertions.",
   "license": "MIT",
   "funding": "https://github.com/sponsors/jshemas",
-  "main": "./dist/cjs/index.cjs",
+  "main": "./dist/cjs/index.js",
   "types": "./types/index.d.ts",
   "scripts": {
-    "build:cjs": "tsc --project tsconfig.build.json --module commonjs --outDir dist/cjs/ && printf 'module.exports = require(\"./index.js\").default;\\n' > dist/cjs/index.cjs",
+    "build:cjs": "tsc --project tsconfig.build.json --module commonjs --outDir dist/cjs/",
     "build:declaration": "tsc --project tsconfig.declaration.json --module node16 --moduleResolution node16",
-    "build:esm": "tsc --project tsconfig.build.json --module es2022 --moduleResolution bundler --outDir dist/esm/ && printf '{\"type\":\"module\"}\\n' > dist/esm/package.json && mv dist/esm/index.js dist/esm/index.mjs",
+    "build:esm": "tsc --project tsconfig.build.json --module node16 --moduleResolution node16 --outDir dist/esm/",
     "build": "rm -rf dist/ && npm run build:cjs && npm run build:esm",
+    "ci": "npm run eslint && npm run build && npm run build:declaration && npm run test",
     "eslint:fix": "eslint . --ext .js,.ts --fix",
     "eslint": "eslint . --ext .js,.ts",
     "test": "npm run build && npm run build:declaration && tsc --project tsconfig.tests.json --noEmit && mocha \"tests/**/*.test.mjs\""
@@ -18,7 +19,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@types/mocha": "^10.0.10",
-    "@types/node": "^22.20.8",
+    "@types/node": "^18.19.130",
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.76.0",
     "chai": "^6.3.0",
@@ -41,8 +42,8 @@
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
-      "import": "./dist/esm/index.mjs",
-      "require": "./dist/cjs/index.cjs"
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
     },
     "./types": "./types/lib/types.d.ts"
   },
