@@ -4,21 +4,51 @@ Array and array-like assertions for [Chai](https://www.chaijs.com/). Use Chai's
 existing assertion methods to check whether **some** or **all** elements match,
 without writing an `Array.some()` or `Array.every()` callback for each check.
 
+## Contents
+
+- [Installation](#installation)
+- [Setup](#setup)
+- [Examples](#examples)
+- [Sorting assertions](#sorting-assertions)
+- [Excluding object properties](#excluding-object-properties)
+- [chai-as-promised](#chai-as-promised)
+- [sinon-chai](#sinon-chai)
+- [TypeScript](#typescript)
+- [Behavior](#behavior)
+- [Troubleshooting](#troubleshooting)
+- [Support](#support)
+- [License](#license)
+- [Security](#security)
+
 ## Installation
 
 ```sh
 npm install --save-dev chai chai-array-assertions
 ```
 
-This package is designed for Chai 6 and its ESM plugin API.
+This package requires Node.js 18 or newer and is designed for Chai 6 or newer.
 
 ## Setup
 
 Register the plugin once before running your assertions:
 
+### ES modules
+
 ```js
 import * as chai from "chai";
 import chaiArrayAssertions from "chai-array-assertions";
+
+chai.use(chaiArrayAssertions);
+
+const { expect } = chai;
+```
+
+### CommonJS
+
+```js
+const chai = require("chai");
+const chaiArrayAssertions =
+  require("chai-array-assertions").default;
 
 chai.use(chaiArrayAssertions);
 
@@ -71,8 +101,8 @@ expect([99, 1, 2]).to.each(1).below(3);
 Range indices are clamped to the valid array bounds. A reversed range contains
 no elements.
 
-The existential chain is also available as `.thing`, `.item`, `.one`, and
-`.some`:
+The existential chain is also available as `.thing`, `.item`, `.one`, `.some`,
+and `.any`:
 
 ```js
 expect(["chai", "mocha"]).to.include.some.equal("mocha");
@@ -199,6 +229,20 @@ chai.expect(spies).to.all.have.been.calledOnce;
 
 Plugin registration order is supported for both plugins.
 
+## TypeScript
+
+TypeScript declarations are included in the package. Import and register the
+plugin as usual:
+
+```ts
+import * as chai from "chai";
+import chaiArrayAssertions from "chai-array-assertions";
+
+chai.use(chaiArrayAssertions);
+
+chai.expect([1, 2, 3]).to.include.something.equal(2);
+```
+
 ## Behavior
 
 - `.include.something` passes when at least one element matches. It fails for
@@ -215,6 +259,16 @@ Plugin registration order is supported for both plugins.
   non-negative safe-integer `length`.
 - Chai's native `.all.keys(...)` assertion remains available for checking
   object keys.
+
+## Troubleshooting
+
+- Register `chai-array-assertions` before running assertions. Repeated
+  registration with `chai.use` is not required.
+- Register `chai-as-promised` after `chai-array-assertions`, then await or
+  return promise assertions.
+- `sinon-chai` and `chai-array-assertions` support either registration order.
+- Chai's native `.all.keys(...)` assertion remains available for checking
+  object keys; it is intentionally not scoped to array elements.
 
 ## Support
 
