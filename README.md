@@ -143,7 +143,7 @@ Plugin registration order is supported for both plugins.
 
 ## Support
 
-If open-graph-scraper helps your project, please consider [sponsoring its maintenance](https://github.com/sponsors/jshemas). Sponsorship supports dependency updates, bug fixes, compatibility testing, documentation, and improvements to the library.
+If chai-array-assertions helps your project, please consider [sponsoring its maintenance](https://github.com/sponsors/jshemas). Sponsorship supports dependency updates, bug fixes, compatibility testing, documentation, and improvements to the library.
 
 ## License
 
