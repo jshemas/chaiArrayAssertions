@@ -118,6 +118,44 @@ expect([3, 2, 1]).to.be.sorted(true);
 expect([{ id: 2 }, { id: 1 }]).to.be.sortedBy("id", true);
 ```
 
+## Excluding object properties
+
+Use `.excluding` to remove top-level properties before a deep equality assertion:
+
+```js
+expect({ id: 1, name: "A" })
+  .excluding("id")
+  .to.deep.equal({ id: 99, name: "A" });
+
+expect([{ id: 1, name: "A" }])
+  .excluding(["id"])
+  .to.deep.equal([{ id: 99, name: "A" }]);
+```
+
+Use `.excludingEvery` to remove matching properties at every nested object level:
+
+```js
+expect({ id: 1, nested: { id: 2, name: "A" } })
+  .excludingEvery("id")
+  .to.deep.equal({ nested: { name: "A" } });
+```
+
+The assert API has matching helpers:
+
+```js
+chai.assert.deepEqualExcluding(
+  { id: 1, name: "A" },
+  { id: 99, name: "A" },
+  "id",
+);
+
+chai.assert.deepEqualExcludingEvery(
+  { id: 1, nested: { id: 2 } },
+  { nested: {} },
+  "id",
+);
+```
+
 ## chai-as-promised
 
 Array assertions can be used with promises by registering

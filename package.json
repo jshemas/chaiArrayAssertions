@@ -36,6 +36,9 @@
   "engines": {
     "node": ">=18"
   },
+  "peerDependencies": {
+    "chai": ">=6"
+  },
   "files": [
     "/dist",
     "/types",

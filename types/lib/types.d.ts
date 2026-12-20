@@ -11,7 +11,7 @@ export interface ChaiAssertion {
     assert(test: unknown, positiveMessage: string, negativeMessage?: string, expected?: unknown, actual?: unknown): void;
 }
 export interface AssertionConstructor {
-    new (object: unknown): ChaiAssertion;
+    new (object: unknown, message?: string): ChaiAssertion;
     prototype: ChaiAssertion;
     addProperty(name: string, getter: (this: ChaiAssertion) => void): void;
     addMethod(name: string, method: AssertionMethod): void;
@@ -22,9 +22,13 @@ export interface AssertionConstructor {
 }
 export interface ChaiApi {
     Assertion: AssertionConstructor;
+    assert: {
+        deepEqual(actual: unknown, expected: unknown, message?: string): void;
+    };
 }
 export interface ChaiUtils {
     flag<T>(object: object, key: string, defaultValue?: T): T;
     flag(object: object, key: string, value: unknown): void;
     transferFlags(source: object, target: object, includeAll?: boolean): void;
+    addMethod(object: object, name: string, method: (...args: unknown[]) => unknown): void;
 }
