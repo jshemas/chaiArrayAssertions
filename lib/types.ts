@@ -26,6 +26,14 @@ export interface ChaiAssertion {
 export interface AssertionConstructor {
   new (object: unknown): ChaiAssertion;
   prototype: ChaiAssertion;
+  addProperty(
+    name: string,
+    getter: (this: ChaiAssertion) => void,
+  ): void;
+  addMethod(
+    name: string,
+    method: AssertionMethod,
+  ): void;
   addChainableMethod(
     name: string,
     method: AssertionMethod | null,

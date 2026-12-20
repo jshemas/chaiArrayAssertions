@@ -85,6 +85,39 @@ expect([1, 2, 3]).to.not.include.something.equal(4);
 expect([1, 2, 3]).to.not.have.all.above(2);
 ```
 
+## Sorting assertions
+
+Use `.sorted` or the `.ascending` property to assert ascending order:
+
+```js
+expect([1, 2, 3]).to.be.sorted();
+expect([1, 2, 3]).to.be.ascending;
+expect([1, 2, 3]).to.be.sorted({ descending: false });
+```
+
+Use `.descending` or `descending: true` for descending order:
+
+```js
+expect([3, 2, 1]).to.be.sorted({ descending: true });
+expect([3, 2, 1]).to.be.descending;
+```
+
+Use `sortedBy`, `ascendingBy`, or `descendingBy` with an object property:
+
+```js
+expect([{ id: 1 }, { id: 2 }]).to.be.sortedBy("id");
+expect([{ id: 1 }, { id: 2 }]).to.be.ascendingBy("id");
+expect([{ id: 2 }, { id: 1 }]).to.be.descendingBy("id");
+```
+
+Sorting supports arrays and array-like values. Boolean options remain
+supported as a backwards-compatible shorthand:
+
+```js
+expect([3, 2, 1]).to.be.sorted(true);
+expect([{ id: 2 }, { id: 1 }]).to.be.sortedBy("id", true);
+```
+
 ## chai-as-promised
 
 Array assertions can be used with promises by registering
@@ -134,6 +167,10 @@ Plugin registration order is supported for both plugins.
   an empty collection.
 - `.all` passes only when every element matches. It passes for an empty
   collection, following the usual “every element” semantics.
+- `.sorted`, `.ascending`, and `.descending` check collection order. Empty
+  collections are considered sorted in either direction.
+- `.sortedBy`, `.ascendingBy`, and `.descendingBy` check order by an object
+  property.
 - Chained assertions continue from the selected property, so
   `.property("deleted_at").that.is.a("date")` checks each property's type.
 - Assertions are applied to JavaScript arrays and array-like values with a

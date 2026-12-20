@@ -28,7 +28,7 @@ export function isArrayLike(value: unknown): value is ArrayLikeValue {
 export function assertArrayLike(
   value: unknown,
   Assertion: AssertionConstructor,
-  scope: Scope,
+  scope: Scope | "sorting",
 ): asserts value is ArrayLikeValue {
   new Assertion(value).assert(
     isArrayLike(value),

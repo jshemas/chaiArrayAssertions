@@ -13,6 +13,8 @@ export interface ChaiAssertion {
 export interface AssertionConstructor {
     new (object: unknown): ChaiAssertion;
     prototype: ChaiAssertion;
+    addProperty(name: string, getter: (this: ChaiAssertion) => void): void;
+    addMethod(name: string, method: AssertionMethod): void;
     addChainableMethod(name: string, method: AssertionMethod | null, chainingBehavior?: AssertionMethod): void;
     overwriteMethod(name: string, factory: (original: AssertionMethod) => AssertionMethod): void;
     overwriteProperty(name: string, factory: (original: () => unknown) => () => unknown): void;
