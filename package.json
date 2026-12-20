@@ -67,5 +67,9 @@
     "name": "Josh Shemas",
     "email": "jjs90jjs@gmail.com",
     "url": "https://github.com/jshemas"
+  },
+  "homepage": "https://github.com/jshemas/chaiArrayAssertions",
+  "bugs": {
+    "url": "https://github.com/jshemas/chaiArrayAssertions/issues"
   }
 }
